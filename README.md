@@ -12,12 +12,65 @@ season, so this project constrains the **CVaR-5% of yield** (the mean of the wor
 falls below a floor. Everything is evaluated on 74 real springs (1925–2001) at Belle
 Glade, Florida, against baselines tuned on the same training years.
 
-**Live demo:** `docs/index.html` is a self-contained page. To serve it, enable
-GitHub Pages (Settings → Pages → deploy from `main`, folder `/docs`). It covers a
-season race on any year, the water-versus-tail frontier, a rule you can tune
-yourself, and the trained network's policy map. The simulator runs in the browser
-as a JavaScript port that `site/check_sim.js` verifies against the Python
-implementation season by season.
+## Three ways to check this project
+
+| | What you need | Time |
+|---|---|---|
+| **1. Website** | a browser | instant |
+| **2. Google Colab** | a Google account | about 2 minutes |
+| **3. VS Code on your own computer** | Python 3.10+, Git, VS Code | about 5 minutes |
+
+### 1. Website (interactive demo)
+
+**<https://aryanbhagat23.github.io/tailwater/>**
+
+It shows a season race on any of the 74 years, the water-versus-worst-year
+frontier, a rule you can tune with sliders, and the trained network's policy map.
+Everything runs in the browser. The page's simulator is a JavaScript port that
+`site/check_sim.js` verifies against the Python code, season by season.
+
+### 2. Google Colab (nothing to install)
+
+[**Open the notebook in Colab**](https://colab.research.google.com/github/Aryanbhagat23/tailwater/blob/main/notebooks/tailwater_colab.ipynb),
+then choose **Runtime → Run all** (if Colab warns the notebook is not from Google,
+click **Run anyway**). It downloads the project and the NOAA data, runs the 30 tests,
+shows the saved results, and trains a short agent on held-out years.
+
+### 3. VS Code (local)
+
+```bash
+git clone https://github.com/Aryanbhagat23/tailwater
+cd tailwater
+code .
+```
+
+In VS Code, open a terminal (**Terminal → New Terminal**) and run these one at a time:
+
+```bash
+python -m venv .venv
+```
+Windows: `.venv\Scripts\activate` · Mac/Linux: `source .venv/bin/activate`
+```bash
+pip install -r requirements.txt
+python scripts/fetch_noaa.py
+python -m pytest
+```
+
+Then any of:
+
+* **Notebook:** open `notebooks/tailwater_colab.ipynb`, pick the `.venv` kernel and
+  click **Run All**. It is the same notebook as in Colab; it detects the local copy.
+* **Streamlit app:** `streamlit run app/streamlit_app.py`, or **Run and Debug →
+  Streamlit app**.
+* **Tests:** the beaker icon (Testing panel) lists all 30 tests.
+* **Website offline:** open `docs/index.html` in a browser.
+* **Full experiment:** see [Reproduce](#reproduce) below (about an hour).
+
+The `.vscode/` folder sets this up: it recommends the Python and Jupyter extensions,
+points the editor at `src/`, and enables pytest.
+
+**Report:** [`report/Tailwater_Report_Aryan_Bhagat.pdf`](report/Tailwater_Report_Aryan_Bhagat.pdf)
+(also `.docx`).
 
 ![frontier](results/figures/frontier_cvar.png)
 
@@ -78,11 +131,6 @@ from the rain-fed point.
 ![learning curves](results/figures/learning_curves.png)
 
 
-## Report and notebook
-
-* Written report: [`report/Tailwater_Report_Aryan_Bhagat.pdf`](report/Tailwater_Report_Aryan_Bhagat.pdf) (also `.docx`; source `report/report.md`).
-* Colab notebook: [`notebooks/tailwater_colab.ipynb`](notebooks/tailwater_colab.ipynb). [Open in Colab](https://colab.research.google.com/github/Aryanbhagat23/tailwater/blob/main/notebooks/tailwater_colab.ipynb).
-
 ## How it works
 
 | Component | Definition |
@@ -112,11 +160,15 @@ src/tailwater/
   agents/     tabular_q.py · ppo.py · cvar_lagrangian.py · nn.py · common.py
   eval/       protocol.py (folds, identical weather, multi-seed) · metrics.py
 tests/        conservation, published reference values, baselines, agents (pytest)
-experiments/  run_diagnostics · run_baseline_sweep · run_agents · run_robustness · run_frontier · export_site
+experiments/  run_diagnostics · run_baseline_sweep · run_agents · run_robustness · run_frontier
+              make_report_figures · export_site
 results/      JSON results, summary.md, figures/, models/ (trimmed PPO weights; full set is gitignored)
 site/         template.html + sim.js (JS port of the simulator, checked against Python)
-docs/         built static site (GitHub Pages ready)
+docs/         built website, served by GitHub Pages
+notebooks/    tailwater_colab.ipynb (runs in Colab and in VS Code unchanged)
+report/       project report (PDF, DOCX and its Markdown source)
 app/          streamlit_app.py
+.vscode/      editor settings, recommended extensions, run configurations
 data/         README.md (how to fetch the NOAA file; raw data is gitignored)
 ```
 
